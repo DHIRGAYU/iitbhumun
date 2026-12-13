@@ -9,7 +9,7 @@ const FAQ = () => {
   const faqs = [
     {
       question: `What is the registration fee for IIT BHU MUN ${EVENT.year}?`,
-      answer: 'The registration fee is ₹1799.'
+      answer: 'Please Contact us'
     },
     {
       question: 'How do I register for the conference?',
@@ -113,6 +113,7 @@ const FAQ = () => {
                   </button>
                   <div
                     id={id}
+                    aria-hidden={!open}
                     className={`grid transition-[grid-template-rows] duration-300 ease-out ${
                       open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                     }`}

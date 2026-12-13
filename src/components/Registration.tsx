@@ -1,17 +1,16 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { User, CreditCard, CheckCircle, Calendar } from "lucide-react";
 import { EVENT } from "../config/event";
 
 import { supabase } from "../../supabaseClient";
 
 interface RegistrationProps {
-  closeRegistration: () => void;
+  email: string;
   onRegisterSuccess: () => void;
 }
 
 interface FormDataType {
   name: string;
-  email: string;
   phone: string;
   institution: string;
   city: string;
@@ -23,16 +22,14 @@ interface FormDataType {
   committee3: string;
   portfolio3: string[];
   accommodation: boolean;
-  delegation: boolean;
 }
 
 const Registration: React.FC<RegistrationProps> = ({
-  closeRegistration,
+  email,
   onRegisterSuccess,
 }) => {
   const [formData, setFormData] = useState<FormDataType>({
     name: "",
-    email: "",
     phone: "",
     institution: "",
     city: "",
@@ -44,18 +41,9 @@ const Registration: React.FC<RegistrationProps> = ({
     committee3: "",
     portfolio3: [],
     accommodation: false,
-    delegation: false,
   });
-  useEffect(() => {
-    const fetchUserEmail = async () => {
-      const { data, error } = await supabase.auth.getUser();
-      if (data?.user) {
-        const userEmail = data.user.email || "";
-        setFormData((prev) => ({ ...prev, email: userEmail }));
-      }
-    };
-    fetchUserEmail();
-  }, []);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const committees = [
     {
       name: "Disarmament and International Security Committee (DISEC)",
@@ -572,9 +560,10 @@ const Registration: React.FC<RegistrationProps> = ({
       ...prev,
       [name]: fieldValue,
       ...(name === "committee1"
-        ? { committee2: "", committee3: "", portfolio1: [] }
+        ? { committee2: "", committee3: "", portfolio1: [], portfolio2: [], portfolio3: [] }
         : {}),
-      ...(name === "committee2" ? { committee3: "", portfolio2: [] } : {}),
+      ...(name === "committee2" ? { committee3: "", portfolio2: [], portfolio3: [] } : {}),
+      ...(name === "committee3" ? { portfolio3: [] } : {}),
     }));
   };
 
@@ -584,39 +573,27 @@ const Registration: React.FC<RegistrationProps> = ({
   ) => {
     setFormData((prev) => {
       const selected = prev[committeeKey];
-      let updated: string[];
-      if (selected.includes(value)) {
-        updated = selected.filter((p) => p !== value);
-      } else {
-        if (selected.length < 5) {
-          updated = [...selected, value];
-        } else {
-          updated = selected;
-          alert("You can select up to 5 portfolios only.");
-        }
-      }
+      if (!selected.includes(value) && selected.length >= 5) return prev;
+      const updated = selected.includes(value)
+        ? selected.filter((p) => p !== value)
+        : [...selected, value];
       return { ...prev, [committeeKey]: updated };
     });
   };
 
-  // const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   if (e.target.files && e.target.files[0]) {
-  //     setFormData((prev) => ({ ...prev, photo: e.target.files![0] }));
-  //   }
-  // };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting || !EVENT.registrationOpen) return;
+    setSubmitting(true);
+    setSubmitError("");
 
     try {
-      console.log(formData);
-
       const { error: insertError } = await supabase
         .from("registrations")
         .insert([
           {
             name: formData.name,
-            email: formData.email,
+            email,
             phone: formData.phone,
             institution: formData.institution,
             city: formData.city,
@@ -636,28 +613,11 @@ const Registration: React.FC<RegistrationProps> = ({
       if (insertError) throw insertError;
 
       alert("Registration submitted successfully!");
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        institution: "",
-        city: "",
-        experience: "",
-        committee1: "",
-        portfolio1: [],
-        committee2: "",
-        portfolio2: [],
-        committee3: "",
-        portfolio3: [],
-        accommodation: false,
-        delegation: false,
-      });
-
       onRegisterSuccess();
-      closeRegistration();
-    } catch (error) {
-      console.error("Registration error:", error);
-      alert("Something went wrong. Please try again later.");
+    } catch {
+      setSubmitError("We couldn’t submit your registration. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -679,19 +639,20 @@ const Registration: React.FC<RegistrationProps> = ({
     if (!committee) return null;
 
     return (
-      <div className="mt-4">
-        <label className="field-label">
+      <fieldset className="mt-4">
+        <legend className="field-label">
           Select Portfolios (up to 5)
-        </label>
+        </legend>
         {/* Scrollable container */}
         <div className="max-h-48 overflow-y-auto border border-paper-100/20 p-3">
           <div className="grid grid-cols-2 gap-2">
-            {committee.portfolios.map((p, i) => (
-              <label key={i} className="flex items-center text-sm text-paper-100/85">
+            {[...new Set(committee.portfolios)].map((p) => (
+              <label key={p} className="flex items-center text-sm text-paper-100/85">
                 <input
                   type="checkbox"
                   value={p}
                   checked={formData[portfolioKey].includes(p)}
+                  disabled={formData[portfolioKey].length >= 5 && !formData[portfolioKey].includes(p)}
                   onChange={() => handlePortfolioChange(portfolioKey, p)}
                   className="mr-2 accent-[#e3d5b4]"
                 />
@@ -700,7 +661,7 @@ const Registration: React.FC<RegistrationProps> = ({
             ))}
           </div>
         </div>
-      </div>
+      </fieldset>
     );
   };
 
@@ -711,7 +672,7 @@ const Registration: React.FC<RegistrationProps> = ({
     >
       <div className="container mx-auto px-4 relative z-10">
         <div className="text-center mb-16">
-          <h2 className="display mb-6 text-5xl md:text-6xl">
+          <h2 id="registration-title" className="display mb-6 text-5xl md:text-6xl">
             Register for{" "}
             <span className="text-paper-300">
               {EVENT.name} {EVENT.year}
@@ -731,15 +692,16 @@ const Registration: React.FC<RegistrationProps> = ({
                 <User className="mr-3" size={24} />
                 Registration Form
               </h3>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* existing inputs ... */}
+              <form onSubmit={handleSubmit}>
+                <fieldset disabled={submitting} className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className="field-label">
+                    <label className="field-label" htmlFor="registration-name">
                       Full Name
                     </label>
                     <input
                       type="text"
+                      id="registration-name"
                       name="name"
                       value={formData.name}
                       onChange={handleInputChange}
@@ -749,14 +711,14 @@ const Registration: React.FC<RegistrationProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="field-label">
+                    <label className="field-label" htmlFor="registration-email">
                       Email Address
                     </label>
                     <input
                       type="email"
+                      id="registration-email"
                       name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
+                      value={email}
                       placeholder="Enter your email"
                       required
                       readOnly
@@ -768,11 +730,12 @@ const Registration: React.FC<RegistrationProps> = ({
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className="field-label">
+                    <label className="field-label" htmlFor="registration-phone">
                       Phone Number
                     </label>
                     <input
                       type="tel"
+                      id="registration-phone"
                       name="phone"
                       value={formData.phone}
                       onChange={handleInputChange}
@@ -782,11 +745,12 @@ const Registration: React.FC<RegistrationProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="field-label">
+                    <label className="field-label" htmlFor="registration-institution">
                       Institution/School
                     </label>
                     <input
                       type="text"
+                      id="registration-institution"
                       name="institution"
                       value={formData.institution}
                       onChange={handleInputChange}
@@ -799,11 +763,12 @@ const Registration: React.FC<RegistrationProps> = ({
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className="field-label">
+                    <label className="field-label" htmlFor="registration-city">
                       City
                     </label>
                     <input
                       type="text"
+                      id="registration-city"
                       name="city"
                       value={formData.city}
                       onChange={handleInputChange}
@@ -813,10 +778,11 @@ const Registration: React.FC<RegistrationProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="field-label">
+                    <label className="field-label" htmlFor="registration-experience">
                       MUN Experience
                     </label>
                     <select
+                      id="registration-experience"
                       name="experience"
                       value={formData.experience}
                       onChange={handleInputChange}
@@ -839,10 +805,11 @@ const Registration: React.FC<RegistrationProps> = ({
 
                 {/* Committee Preferences + Portfolio */}
                 <div>
-                  <label className="field-label">
+                  <label className="field-label" htmlFor="registration-committee1">
                     1st Preference Committee
                   </label>
                   <select
+                    id="registration-committee1"
                     name="committee1"
                     value={formData.committee1}
                     onChange={handleInputChange}
@@ -859,10 +826,11 @@ const Registration: React.FC<RegistrationProps> = ({
                   {renderPortfolioDropdown(formData.committee1, "portfolio1")}
                 </div>
                 <div>
-                  <label className="field-label">
+                  <label className="field-label" htmlFor="registration-committee2">
                     2nd Preference Committee
                   </label>
                   <select
+                    id="registration-committee2"
                     name="committee2"
                     value={formData.committee2}
                     onChange={handleInputChange}
@@ -881,10 +849,11 @@ const Registration: React.FC<RegistrationProps> = ({
                   {renderPortfolioDropdown(formData.committee2, "portfolio2")}
                 </div>
                 <div>
-                  <label className="field-label">
+                  <label className="field-label" htmlFor="registration-committee3">
                     3rd Preference Committee
                   </label>
                   <select
+                    id="registration-committee3"
                     name="committee3"
                     value={formData.committee3}
                     onChange={handleInputChange}
@@ -907,31 +876,32 @@ const Registration: React.FC<RegistrationProps> = ({
                   {renderPortfolioDropdown(formData.committee3, "portfolio3")}
                 </div>
 
-                {/* Accommodation & Delegation */}
                 <div className="space-y-3">
                   <div className="flex items-center">
                     <input
                       type="checkbox"
+                      id="registration-accommodation"
                       name="accommodation"
                       checked={formData.accommodation}
                       onChange={handleInputChange}
                       className="h-4 w-4 accent-[#e3d5b4]"
                     />
-                    <label className="ml-2 text-paper-200">
-                      I want to join Integrated Orientation Session (FREE)
+                    <label className="ml-2 text-paper-200" htmlFor="registration-accommodation">
+                      I need accommodation
                     </label>
                   </div>
-                  <div className="flex items-center"></div>
                 </div>
                 <button
                   type="submit"
                   className="btn-primary w-full"
                 >
-                  Register Now
+                  {submitting ? "Submitting…" : "Register Now"}
                 </button>
-                <label className="ml-2 text-paper-200">
-                  *Breakfast and dinner only for accomodated people
-                </label>
+                <p className="text-sm text-paper-200">
+                  *Breakfast and dinner are available only to delegates who book accommodation.
+                </p>
+                </fieldset>
+                {submitError && <p role="alert" className="mt-4">{submitError}</p>}
               </form>
             </div>
             {/* Right panel */}

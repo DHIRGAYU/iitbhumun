@@ -27,8 +27,8 @@ const Committees = () => {
         <div className="grid border-l border-t border-paper-100/15 md:grid-cols-2">
           {committees.map((c, index) => (
             <Reveal key={c.acronym} delay={(index % 2) * 0.06}>
-              <article className="group flex h-full flex-col border-b border-r border-paper-100/15 p-6 transition-colors duration-300 hover:bg-forest-900/70 sm:p-8 md:p-10">
-                <header className="flex items-start justify-between gap-4">
+              <article id={c.acronym.toLowerCase()} className="group flex h-full scroll-mt-24 flex-col border-b border-r border-paper-100/15 p-6 transition-colors duration-300 hover:bg-forest-900/70 sm:p-8 md:p-10">
+                <header className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <span className="eyebrow text-paper-100/45 tabular">
                       {String(index + 1).padStart(2, "0")}

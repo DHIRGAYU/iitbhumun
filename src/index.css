@@ -136,6 +136,10 @@
   html {
     scroll-behavior: auto;
   }
+
+  .ticker {
+    animation: none;
+  }
   *,
   *::before,
   *::after {

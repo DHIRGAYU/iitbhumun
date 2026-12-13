@@ -37,7 +37,7 @@ export const CommitteeIndex: React.FC = () => (
         {committees.map((c, i) => (
           <li key={c.acronym}>
             <Link
-              to="/committees"
+              to={`/committees#${c.acronym.toLowerCase()}`}
               className="group relative grid grid-cols-[2.5rem_1fr_auto] items-center gap-4 overflow-hidden border-b border-paper-100/15 py-5 md:grid-cols-[4rem_minmax(0,16rem)_1fr_auto] md:gap-8 md:py-6"
             >
               {/* Cream fill that wipes in from the left on hover */}
@@ -145,7 +145,7 @@ export const FinalCTA: React.FC = () => (
           Take the floor.
         </h2>
         <p className="mt-6 max-w-xl font-serif text-2xl italic leading-snug text-forest-900/75 md:text-3xl">
-          {EVENT.datesLong}. Registrations for the {EVENT.edition.toLowerCase()} open soon.
+          {EVENT.datesLong}. {!EVENT.registrationOpen && `Registrations for the ${EVENT.edition.toLowerCase()} open soon.`}
         </p>
 
         <div className="mt-10 flex flex-wrap gap-3">
@@ -156,7 +156,7 @@ export const FinalCTA: React.FC = () => (
             className="btn bg-forest-900 text-paper-50 hover:bg-forest-700"
           >
             <Instagram size={16} />
-            Follow for the announcement
+            {EVENT.registrationOpen ? "Follow on Instagram" : "Follow for the announcement"}
           </a>
           <Link
             to="/faq"

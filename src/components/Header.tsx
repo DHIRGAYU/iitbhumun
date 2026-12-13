@@ -1,17 +1,16 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
-import type { User } from "@supabase/supabase-js";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { motion, useScroll, useSpring } from "framer-motion";
 import logo from "../assets/logo.png";
 import { EVENT } from "../config/event";
 
 interface HeaderProps {
-  onRegisterClick: () => void;
+  onAccountClick: () => void;
   onLogout: () => void;
-  user: User | null;
-  isRegistered: boolean;
-  loadingCheck: boolean;
+  signedIn: boolean;
+  accountLabel: string;
+  accountDisabled: boolean;
 }
 
 const navItems = [
@@ -24,24 +23,16 @@ const navItems = [
 ];
 
 const Header: React.FC<HeaderProps> = ({
-  onRegisterClick,
+  onAccountClick,
   onLogout,
-  user,
-  isRegistered,
-  loadingCheck,
+  signedIn,
+  accountLabel,
+  accountDisabled,
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
-
-  useEffect(() => {
-    if (user) {
-      localStorage.setItem("userName", user.user_metadata?.full_name || "Anonymous");
-      localStorage.setItem("userEmail", user.email || "Unknown");
-      localStorage.setItem("userPhone", user.user_metadata?.phone || "N/A");
-    }
-  }, [user]);
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  const { key: locationKey } = useLocation();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -50,21 +41,33 @@ const Header: React.FC<HeaderProps> = ({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close the mobile menu on navigation and lock body scroll while it's open.
-  useEffect(() => setIsMenuOpen(false), [pathname]);
+  useEffect(() => setIsMenuOpen(false), [locationKey]);
   useEffect(() => {
-    document.body.style.overflow = isMenuOpen ? "hidden" : "";
+    if (!isMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setIsMenuOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+        menuToggle.current?.focus();
+      }
+    };
+    if (desktop.matches) {
+      closeOnDesktop();
+      return;
+    }
+    document.body.style.overflow = "hidden";
+    desktop.addEventListener("change", closeOnDesktop);
+    window.addEventListener("keydown", closeOnEscape);
     return () => {
-      document.body.style.overflow = "";
+      desktop.removeEventListener("change", closeOnDesktop);
+      window.removeEventListener("keydown", closeOnEscape);
+      document.body.style.overflow = previousOverflow;
     };
   }, [isMenuOpen]);
-
-  const renderButtonText = () => {
-    if (!user) return "Login / Register";
-    if (loadingCheck) return "Checking…";
-    if (isRegistered) return "Registered";
-    return "Register";
-  };
 
   const solid = scrolled || isMenuOpen;
   const { scrollYProgress } = useScroll();
@@ -79,7 +82,7 @@ const Header: React.FC<HeaderProps> = ({
       }`}
     >
       <div className="page flex h-16 items-center justify-between md:h-20">
-        <Link to="/" className="group flex items-center gap-3" aria-label="IIT BHU MUN home">
+        <Link to="/" onClick={() => setIsMenuOpen(false)} className="group flex items-center gap-3" aria-label="IIT BHU MUN home">
           <img src={logo} alt="" className="h-10 w-10 object-contain md:h-11 md:w-11" />
           <div className="leading-none">
             <span className="block font-display text-lg uppercase tracking-wide text-paper-50 md:text-xl">
@@ -114,33 +117,16 @@ const Header: React.FC<HeaderProps> = ({
           </ul>
 
           <div className="flex items-center gap-3">
-            {!user ? (
-              <button onClick={onRegisterClick} className="btn-primary px-5 py-2.5">
-                {renderButtonText()}
-              </button>
-            ) : (
-              <>
-                <button
-                  onClick={onRegisterClick}
-                  disabled={true}
-                  className={
-                    isRegistered
-                      ? "btn border border-paper-300/40 px-5 py-2.5 text-paper-200"
-                      : "btn-primary px-5 py-2.5"
-                  }
-                >
-                  {renderButtonText()}
-                </button>
-                <button onClick={onLogout} className="btn-ghost px-4 py-2.5">
-                  Logout
-                </button>
-              </>
-            )}
+            <button onClick={onAccountClick} disabled={accountDisabled} className="btn-primary px-5 py-2.5">
+              {accountLabel}
+            </button>
+            {signedIn && <button onClick={onLogout} className="btn-ghost px-4 py-2.5">Logout</button>}
           </div>
         </nav>
 
         {/* Mobile menu toggle */}
         <button
+          ref={menuToggle}
           onClick={() => setIsMenuOpen((o) => !o)}
           className="-mr-2 p-2 text-paper-50 lg:hidden"
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
@@ -168,6 +154,7 @@ const Header: React.FC<HeaderProps> = ({
                 key={item.name}
                 to={item.href}
                 end={item.href === "/"}
+                onClick={() => setIsMenuOpen(false)}
                 className={({ isActive }) =>
                   `flex items-baseline gap-4 border-b border-paper-100/10 py-4 font-display text-3xl uppercase ${
                     isActive ? "text-paper-50" : "text-paper-100/60"
@@ -182,44 +169,26 @@ const Header: React.FC<HeaderProps> = ({
             ))}
 
             <div className="mt-8 flex flex-col gap-3">
-              {!user ? (
+              <button
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onAccountClick();
+                }}
+                disabled={accountDisabled}
+                className="btn-primary w-full"
+              >
+                {accountLabel}
+              </button>
+              {signedIn && (
                 <button
                   onClick={() => {
-                    onRegisterClick();
                     setIsMenuOpen(false);
+                    onLogout();
                   }}
-                  className="btn-primary w-full"
+                  className="btn-ghost w-full"
                 >
-                  {renderButtonText()}
+                  Logout
                 </button>
-              ) : (
-                <>
-                  <button
-                    onClick={() => {
-                      onRegisterClick();
-                      setIsMenuOpen(false);
-                    }}
-                    disabled={isRegistered || loadingCheck}
-                    className={
-                      isRegistered
-                        ? "btn w-full border border-paper-300/40 text-paper-200"
-                        : "btn-primary w-full"
-                    }
-                  >
-                    {renderButtonText()}
-                  </button>
-                  <button
-                    onClick={() => {
-                      localStorage.clear();
-                      onLogout();
-                      setIsMenuOpen(false);
-                      navigate("/");
-                    }}
-                    className="btn-ghost w-full"
-                  >
-                    Logout
-                  </button>
-                </>
               )}
             </div>
           </nav>

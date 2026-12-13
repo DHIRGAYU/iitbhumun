@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import logo from "../assets/logo.png";
 import Ticker from "./Ticker";
 import collegeImage from "../assets/college_img.png";
 import { EVENT } from "../config/event";
 
 interface HeroProps {
-  onRegisterClick?: () => void;
+  onRegisterClick: () => void;
+  registrationDisabled: boolean;
+  registrationLabel: string;
 }
 
 interface TimeLeft {
@@ -18,8 +20,8 @@ interface TimeLeft {
   seconds: number;
 }
 
-const getTimeLeft = (target: number): TimeLeft | null => {
-  const distance = target - Date.now();
+const getTimeLeft = (target: number, now: number): TimeLeft | null => {
+  const distance = target - now;
   if (distance <= 0) return null;
   return {
     days: Math.floor(distance / 86_400_000),
@@ -29,20 +31,24 @@ const getTimeLeft = (target: number): TimeLeft | null => {
   };
 };
 
-const useCountdown = (target: Date) => {
-  const ts = target.getTime();
-  const [timeLeft, setTimeLeft] = useState(() => getTimeLeft(ts));
+const useConferenceClock = () => {
+  const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    const id = setInterval(() => setTimeLeft(getTimeLeft(ts)), 1000);
+    const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
-  }, [ts]);
-  return timeLeft;
+  }, []);
+  return now;
 };
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-const Hero: React.FC<HeroProps> = ({ onRegisterClick = () => {} }) => {
-  const timeLeft = useCountdown(EVENT.startsAt);
+const Hero: React.FC<HeroProps> = ({ onRegisterClick, registrationDisabled, registrationLabel }) => {
+  const now = useConferenceClock();
+  const timeLeft = getTimeLeft(EVENT.startsAt.getTime(), now);
+  const reducedMotion = useReducedMotion();
+  const countdownLabel = timeLeft
+    ? "Opening session in"
+    : now < EVENT.endsAt.getTime() ? "The conference is in session" : "The conference has ended";
 
   // Slow parallax on the campus photo as the hero scrolls away.
   const { scrollY } = useScroll();
@@ -76,7 +82,7 @@ const Hero: React.FC<HeroProps> = ({ onRegisterClick = () => {} }) => {
         <motion.img
           src={collegeImage}
           alt=""
-          style={{ y: bgY, scale: bgScale }}
+          style={reducedMotion ? undefined : { y: bgY, scale: bgScale }}
           className="h-full w-full object-cover object-top opacity-70 grayscale will-change-transform"
         />
         <div className="absolute inset-0 bg-forest-700 mix-blend-multiply" />
@@ -105,7 +111,7 @@ const Hero: React.FC<HeroProps> = ({ onRegisterClick = () => {} }) => {
 
 
       <motion.div
-        style={{ y: contentY, opacity: contentOpacity }}
+        style={reducedMotion ? undefined : { y: contentY, opacity: contentOpacity }}
         className="page flex flex-1 flex-col justify-center pb-8 pt-24"
       >
         <motion.div
@@ -156,11 +162,10 @@ const Hero: React.FC<HeroProps> = ({ onRegisterClick = () => {} }) => {
             <button
               type="button"
               onClick={onRegisterClick}
-              disabled
+              disabled={!EVENT.registrationOpen || registrationDisabled}
               className="btn-primary"
-              title="Registrations for the 15th edition open soon"
             >
-              Registrations open soon
+              {registrationLabel}
             </button>
             <Link to="/committees" className="btn-ghost group">
               View committees
@@ -187,7 +192,7 @@ const Hero: React.FC<HeroProps> = ({ onRegisterClick = () => {} }) => {
               <span className="relative inline-flex h-2 w-2 rounded-full bg-paper-200" />
             </span>
             <span className="eyebrow leading-relaxed text-paper-100/70">
-              {timeLeft ? "Opening session in" : "The conference is in session"}
+              {countdownLabel}
             </span>
           </div>
 
@@ -196,15 +201,15 @@ const Hero: React.FC<HeroProps> = ({ onRegisterClick = () => {} }) => {
               {units.map((u, i) => (
                 <li
                   key={u.label}
-                  className={`py-5 ${i > 0 ? "border-l border-paper-100/15" : ""} pl-4 md:pl-8`}
+                  className={`py-5 ${i > 0 ? "border-l border-paper-100/15" : ""} pl-1.5 sm:pl-4 md:pl-8`}
                 >
                   <span className="relative block h-[1em] overflow-hidden font-display text-4xl leading-none text-paper-50 tabular sm:text-5xl md:text-6xl">
                     <AnimatePresence initial={false} mode="popLayout">
                       <motion.span
                         key={u.value}
-                        initial={{ y: "-100%", opacity: 0 }}
+                        initial={reducedMotion ? false : { y: "-100%", opacity: 0 }}
                         animate={{ y: "0%", opacity: 1 }}
-                        exit={{ y: "100%", opacity: 0 }}
+                        exit={reducedMotion ? undefined : { y: "100%", opacity: 0 }}
                         transition={{ duration: 0.45, ease }}
                         className="block"
                       >

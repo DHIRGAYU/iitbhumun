@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from "react";
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import React, { useState } from "react";
+import { createClient, type User } from "@supabase/supabase-js";
 import QRCode from "react-qr-code";
-import { useNavigate } from "react-router-dom";
 
 const SUPABASE_URL = "https://oauanxichcsmshpzhfdb.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9hdWFueGljaGNzbXNocHpoZmRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAwMjU3NTEsImV4cCI6MjA3NTYwMTc1MX0.6Q6deCwHsaVIXkQtru1TGa_Q8npLHec5PWa4Zrn31qE";
-const supabase: SupabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  accessToken: async () => null,
+});
 
 interface PaymentRecord {
   name: string;
@@ -18,19 +19,8 @@ interface PaymentRecord {
   coupon_code?: string;
 }
 
-const Payment: React.FC = () => {
-
-  const navigate = useNavigate();
-  useEffect(() => {
-    const userEmail = localStorage.getItem("userEmail");
-    if (!userEmail) {
-      alert("Please log in to access the payment portal.");
-      window.location.href = "/";
-    }
-  }, [navigate]);
-
+const Payment: React.FC<{ user: User; email: string }> = ({ user, email }) => {
   const [category, setCategory] = useState<string>("");
-  const [amount, setAmount] = useState<number | null>(null);
   const [screenshot, setScreenshot] = useState<File | null>(null);
   const [idCard, setIdCard] = useState<File | null>(null);
   const [couponCode, setCouponCode] = useState<string>("");
@@ -43,67 +33,64 @@ const Payment: React.FC = () => {
     iit: 699,
   };
 
-  const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>): void => {
-    const value = e.target.value;
-    setCategory(value);
-    setAmount(categories[value]);
-  };
+  const amount = categories[category];
 
   const handleUpload = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (uploading) return;
+    const form = e.currentTarget;
 
     if (!screenshot || !idCard || !amount) {
-      setMessage("⚠️ Please upload both payment screenshot and ID card.");
+      setMessage("Select a category and upload both your payment screenshot and ID card.");
       return;
     }
 
     try {
       setUploading(true);
+      setMessage("");
 
       // Upload Payment Screenshot
       const screenshotName = `${Date.now()}_${screenshot.name}`;
-      const { error: screenshotError } = await supabase.storage
-        .from("payment_screenshots")
-        .upload(screenshotName, screenshot);
+      const screenshots = supabase.storage.from("payment_screenshots");
+      const { data: savedScreenshot, error: screenshotError } = await screenshots.upload(screenshotName, screenshot);
 
       if (screenshotError) throw screenshotError;
 
-      const screenshotUrl = `${SUPABASE_URL}/storage/v1/object/public/payment_screenshots/${screenshotName}`;
+      const screenshotUrl = screenshots.getPublicUrl(savedScreenshot.path).data.publicUrl;
 
       // Upload ID Card
       const idCardName = `${Date.now()}_${idCard.name}`;
-      const { error: idError } = await supabase.storage
-        .from("id_cards")
-        .upload(idCardName, idCard);
+      const idCards = supabase.storage.from("id_cards");
+      const { data: savedId, error: idError } = await idCards.upload(idCardName, idCard);
 
       if (idError) throw idError;
 
-      const idCardUrl = `${SUPABASE_URL}/storage/v1/object/public/id_cards/${idCardName}`;
+      const idCardUrl = idCards.getPublicUrl(savedId.path).data.publicUrl;
 
       // Prepare Data for Database
       const paymentData: PaymentRecord = {
-        name: localStorage.getItem("userName") || "Anonymous",
-        email: localStorage.getItem("userEmail") || "Unknown",
-        phone: localStorage.getItem("userPhone") || "N/A",
+        name: user.user_metadata?.full_name || "Anonymous",
+        email,
+        phone: user.phone || user.user_metadata?.phone || "N/A",
         category,
         amount,
         screenshot_url: screenshotUrl,
         id_card_url: idCardUrl,
-        coupon_code: couponCode || "",
+        coupon_code: couponCode.trim(),
       };
 
       const { error: dbError } = await supabase.from("payments").insert([paymentData]);
 
       if (dbError) throw dbError;
 
-      setMessage("✅ Payment record saved successfully!");
+      setMessage("Payment record saved.");
+      form.reset();
       setCategory("");
-      setAmount(null);
       setScreenshot(null);
       setIdCard(null);
       setCouponCode("");
-    } catch (error: any) {
-      setMessage(`❌ Error: ${error.message}`);
+    } catch {
+      setMessage("We couldn’t save your payment record. Try uploading your receipt again.");
     } finally {
       setUploading(false);
     }
@@ -119,13 +106,16 @@ const Payment: React.FC = () => {
         onSubmit={handleUpload}
         className="w-full max-w-md border border-paper-100/15 bg-forest-900 p-6 md:p-8"
       >
-        <label className="field-label">
+        <label className="field-label" htmlFor="payment-category">
           Select Category
         </label>
 
         <select
+          id="payment-category"
           value={category}
-          onChange={handleCategoryChange}
+          onChange={(e) => setCategory(e.target.value)}
+          required
+          disabled={uploading}
           className="field mb-5"
         >
           <option value="">-- Choose --</option>
@@ -144,11 +134,13 @@ const Payment: React.FC = () => {
         )}
 
         {/* Coupon Code (Optional) */}
-        <label className="field-label">
+        <label className="field-label" htmlFor="payment-coupon">
           Coupon Code (if you have from Campus Ambassador)
         </label>
         <input
+          id="payment-coupon"
           type="text"
+          disabled={uploading}
           value={couponCode}
           onChange={(e) => setCouponCode(e.target.value)}
           placeholder="Enter your coupon code"
@@ -156,22 +148,28 @@ const Payment: React.FC = () => {
         />
 
         {/* ID Card Upload */}
-        <label className="field-label">
+        <label className="field-label" htmlFor="payment-id">
           Upload Your ID Card
         </label>
         <input
+          id="payment-id"
           type="file"
+          required
+          disabled={uploading}
           accept="image/*"
           onChange={(e) => setIdCard(e.target.files?.[0] || null)}
           className="mb-5 w-full text-sm text-paper-100/70 file:mr-4 file:border-0 file:bg-paper-200 file:px-4 file:py-2 file:text-xs file:font-semibold file:uppercase file:tracking-wider file:text-forest-900"
         />
 
         {/* Payment Screenshot Upload */}
-        <label className="field-label">
+        <label className="field-label" htmlFor="payment-receipt">
           Upload Payment Screenshot
         </label>
         <input
+          id="payment-receipt"
           type="file"
+          required
+          disabled={uploading}
           accept="image/*"
           onChange={(e) => setScreenshot(e.target.files?.[0] || null)}
           className="mb-5 w-full text-sm text-paper-100/70 file:mr-4 file:border-0 file:bg-paper-200 file:px-4 file:py-2 file:text-xs file:font-semibold file:uppercase file:tracking-wider file:text-forest-900"
@@ -186,7 +184,7 @@ const Payment: React.FC = () => {
         </button>
 
         {message && (
-          <p className="mt-4 text-center text-sm text-paper-100/80">{message}</p>
+          <p role="status" className="mt-4 text-center text-sm text-paper-100/80">{message}</p>
         )}
       </form>
     </section>

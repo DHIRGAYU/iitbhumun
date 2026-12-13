@@ -26,7 +26,7 @@ export const committees: Committee[] = [
     name: "Disarmament and International Security Committee",
     acronym: "DISEC",
     agenda:
-      "Promotion of multilateralism in the area of disarmament and non-proliferation",
+      "To be announced",
     description:
       "The Disarmament and International Security Committee (DISEC) works on disarmament, arms control, and maintaining international peace and security.",
     level: "Advanced",
@@ -35,10 +35,7 @@ export const committees: Committee[] = [
     icon: Globe,
     name: "United Nations Human Rights Council",
     acronym: "UNHRC",
-    agenda: [
-      "The humanitarian cost of Anti-Immigrant hate crime with special emphasis on Gun Violence.",
-      "Addressing the Global Mental Health Crisis as a humanitarian emergency with special emphasis on student suicides."
-    ],
+    agenda: "To be announced" ,
     description:
       "The Human Rights Council addresses pressing humanitarian issues, ensuring the protection of rights and freedoms globally.",
     level: "Beginner",
@@ -48,7 +45,7 @@ export const committees: Committee[] = [
     name: "Joint Parliamentary Committee",
     acronym: "JPC",
     agenda:
-      "Deliberation over the grant of statehood to the UT of Ladakh",
+      "To be announced" ,
     description:
       "The Joint Parliamentary Committee is a special committee formed by both houses of Parliament to examine specific issues, bills, or policies in detail and ensure effective oversight.",
     level: "Advanced",
@@ -57,10 +54,7 @@ export const committees: Committee[] = [
     icon: Users,
     name: "United Nations Commission on the Status of Women",
     acronym: "UNCSW",
-    agenda: [
-      "Strengthening Women's Participation in Post-Conflict Reconstruction and Peacebuilding with a Gender-Responsive Approach",
-      "Protecting Women and Girls from Sexual Violence in Armed Conflicts across the MENA Region"
-    ],
+    agenda: "To be announced",
     description:
       "The Commission on the Status of Women works to promote gender equality, protect women’s rights, and empower women worldwide.",
     level: "Intermediate",
@@ -70,7 +64,7 @@ export const committees: Committee[] = [
     name: "All India Political Party Meet",
     acronym: "AIPPM",
     agenda:
-      "Deliberation on Inter-State River Water Conflicts with emphasis on resolutions",
+      "To be announced",
     description:
       "The All India Political Party Meet is a gathering of political parties to discuss national policies, coordinate strategies, and address key issues affecting the country.",
     level: "Advanced",
@@ -80,7 +74,7 @@ export const committees: Committee[] = [
     name: "United Nations Environment Programme",
     acronym: "UNEP",
     agenda:
-      "Deliberation upon Climate-Induced Displacement and Migration.",
+      "To be announced.",
     description:
       "The United Nations Environment Programme works to protect the environment, promote sustainability, and address global ecological challenges.",
     level: "Beginner",
