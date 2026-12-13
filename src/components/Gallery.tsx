@@ -1,12 +1,11 @@
-import React from 'react';
 import { Camera, Play, Award, Users } from 'lucide-react';
 import events from '../assets/events.jpg';
-import final from '../assets/final.jpg';
-import group_2 from '../assets/group_2.jpg';
+import closingCeremony from '../assets/closing-ceremony.webp';
+import secretariatGroup from '../assets/secretariat-group.webp';
 import delegate from '../assets/delegate.jpg';
 import IAS from '../assets/IAS.jpg';
 import session from '../assets/session.jpg';
-import { Facebook, Instagram, Twitter, Linkedin } from 'lucide-react';
+import { CountUp, Reveal, SectionHeader } from './ui';
 const Gallery = () => {
   const galleryItems = [
     {
@@ -17,13 +16,15 @@ const Gallery = () => {
     },
     {
       type: 'image',
-      src: final,
+      src: closingCeremony,
       title: 'Closing Ceremony',
       description: 'Memorable events with an amazing team'
     },
     {
       type: 'image',
-      src: group_2,
+      src: secretariatGroup,
+      // The group stands in the lower part of this photo; keep them in frame.
+      position: 'center 68%',
       title: 'The Secretariat',
       description: 'Building connections and friendships'
     },
@@ -51,7 +52,7 @@ const Gallery = () => {
     {
       icon: Users,
       title: 'Previous Editions',
-      value: '13',
+      value: '14',
       description: 'Years of successful conferences'
     },
     {
@@ -74,114 +75,75 @@ const Gallery = () => {
     }
   ];
 
+  // Bento layout: first frame large, the rest fill around it.
+  const spans = [
+    "md:col-span-4 md:row-span-2",
+    "md:col-span-2",
+    "md:col-span-2",
+    "md:col-span-2",
+    "md:col-span-2",
+    "md:col-span-2",
+  ];
+
   return (
-    <section id="gallery" className="py-20 bg-[#1f073c] relative overflow-hidden">
-      {/* Background sparkles */}
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute top-4 left-1/4 w-20 h-20 border-2 border-purple-400/20 rounded-full"></div>
-        <div className="absolute top-0 right-1/4 w-12 h-12 bg-purple-500/10 rounded-full"></div>
-        <div className="absolute top-10 right-10 w-6 h-6 bg-purple-400/20 rotate-45"></div>
-        <div className="absolute bottom-1 right-1/3 w-1 h-32 bg-gradient-to-b from-purple-300/30 to-transparent rotate-12"></div>
-      </div>
+    <section id="gallery" className="section bg-forest-950">
+      <div className="page">
+        <SectionHeader
+          eyebrow="Gallery"
+          title={
+            <>
+              From the
+              <br />
+              <span className="text-paper-300">archives</span>
+            </>
+          }
+          lede="Moments from previous editions of IIT BHU MUN."
+        />
 
-      <div className="container mx-auto px-4 relative z-10">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Our <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400">Gallery</span>
-          </h2>
-          <p className="text-xl text-purple-300 max-w-3xl mx-auto">
-            Relive the memorable moments from previous IITBHU MUN conferences and get inspired for the upcoming edition
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+        <div className="grid auto-rows-[15rem] gap-3 md:auto-rows-[13rem] md:grid-cols-6 lg:auto-rows-[15rem]">
           {galleryItems.map((item, index) => (
-            <div
-              key={index}
-              className="group relative overflow-hidden rounded-2xl bg-white/5 backdrop-blur-md border border-purple-500/20 hover:border-purple-500/40 transition-all duration-300 hover:scale-105"
-            >
-              <div className="aspect-video overflow-hidden">
+            <Reveal key={item.title} delay={(index % 3) * 0.05} className={spans[index] ?? "md:col-span-2"}>
+              <figure className="group relative h-full overflow-hidden bg-forest-800">
                 <img
                   src={item.src}
                   alt={item.title}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                  style={'position' in item ? { objectPosition: item.position } : undefined}
+                  loading="lazy"
+                  className="h-full w-full object-cover grayscale-[25%] transition duration-700 group-hover:scale-[1.04] group-hover:grayscale-0"
                 />
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <div className="absolute bottom-0 left-0 right-0 p-6">
-                  <h3 className="text-white font-bold text-lg mb-2">{item.title}</h3>
-                  <p className="text-purple-200 text-sm">{item.description}</p>
-                </div>
-              </div>
-              {item.type === 'video' && (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-16 h-16 bg-purple-500/80 rounded-full flex items-center justify-center backdrop-blur-md">
-                    <Play className="text-white ml-1" size={24} />
+                <div className="absolute inset-0 bg-gradient-to-t from-forest-950/90 via-forest-950/10 to-transparent" />
+                <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5">
+                  <div>
+                    <p className="font-display text-2xl uppercase leading-none text-paper-50 md:text-[1.7rem]">
+                      {item.title}
+                    </p>
+                    <p className="mt-1.5 text-[13px] text-paper-100/70">{item.description}</p>
                   </div>
-                </div>
-              )}
-            </div>
+                  <span className="text-[11px] text-paper-300 tabular">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </figcaption>
+              </figure>
+            </Reveal>
           ))}
         </div>
 
-        <div className="bg-white/5 backdrop-blur-md rounded-2xl p-8 border border-purple-500/20 mb-16">
-          <h3 className="text-2xl font-bold text-white mb-8 text-center">Conference Highlights</h3>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {highlights.map((highlight, index) => (
-              <div key={index} className="text-center group">
-                <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
-                  <highlight.icon className="text-white" size={24} />
-                </div>
-                <div className="text-3xl font-bold text-white mb-2">{highlight.value}</div>
-                <div className="text-lg font-semibold text-purple-300 mb-1">{highlight.title}</div>
-                <div className="text-purple-200 text-sm">{highlight.description}</div>
+        <Reveal className="mt-20">
+          <dl className="grid grid-cols-2 border-l border-t border-paper-100/15 lg:grid-cols-4">
+            {highlights.map((h) => (
+              <div key={h.title} className="border-b border-r border-paper-100/15 p-6 md:p-8">
+                <h.icon size={18} strokeWidth={1.5} className="mb-6 text-paper-300" />
+                <dd className="font-display text-5xl leading-none text-paper-50 tabular md:text-6xl">
+                  <CountUp value={h.value} />
+                </dd>
+                <dt className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-paper-200">
+                  {h.title}
+                </dt>
+                <p className="mt-1 text-[13px] text-paper-100/55">{h.description}</p>
               </div>
             ))}
-          </div>
-        </div>
-
-{/* <div className="text-center">
-  <div className="bg-gradient-to-r from-purple-600/20 to-indigo-600/20 backdrop-blur-md rounded-2xl p-8 border border-purple-500/30">
-    <h3 className="text-2xl font-bold text-white mb-4">Stay Connected</h3>
-    <p className="text-purple-200 mb-6">
-      Follow us on social media to get the latest updates and behind-the-scenes content from IITBHU MUN 2025
-    </p>
-    <div className="flex justify-center space-x-4">
-      <a
-        href="https://facebook.com/yourpage"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center hover:scale-110 transition-transform duration-300"
-      >
-        <Facebook className="text-white" size={20} />
-      </a>
-      <a
-        href="https://www.instagram.com/iitbhu_mun/?hl=en"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center hover:scale-110 transition-transform duration-300"
-      >
-        <Instagram className="text-white" size={20} />
-      </a>
-      <a
-        href="https://twitter.com/yourpage"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center hover:scale-110 transition-transform duration-300"
-      >
-        <Twitter className="text-white" size={20} />
-      </a>
-      <a
-        href="https://in.linkedin.com/company/iitbhumun"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center hover:scale-110 transition-transform duration-300"
-      >
-        <Linkedin className="text-white" size={20} />
-      </a>
-    </div>
-  </div>
-</div> */}
+          </dl>
+        </Reveal>
       </div>
     </section>
   );

@@ -15,9 +15,12 @@ import SecretaryGeneralLetter from "./components/SecretaryGeneralLetter";
 import Teams from "./components/Teams";
 import Sponsors from "./components/sponsors";
 import FAQ from "./components/FAQ";
+import { PageTop, RouteFade } from "./components/ui";
+import { X } from "lucide-react";
 import Collaborators from "./components/Collaborators";
 import Payment from "./components/Payment";
 import Session from "./components/session";
+import { CommitteeIndex, FinalCTA, GalleryTeaser } from "./components/HomeSections";
 function App() {
   
   const [user, setUser] = useState<User | null>(null);
@@ -93,7 +96,7 @@ function App() {
   return (
     <Router>
       <ScrollToTop />
-      <div className="min-h-screen bg-gray-900 scroll-smooth">
+      <div className="grain min-h-screen bg-forest-950">
         <Header
           user={user}
           isRegistered={isRegistered}
@@ -101,6 +104,7 @@ function App() {
           onRegisterClick={handleRegisterClick}
           onLogout={handleLogout}
         />
+        <RouteFade>
         <Routes>
           <Route
             path="/"
@@ -109,74 +113,77 @@ function App() {
                 <Hero onRegisterClick={handleRegisterClick} />
                 <Session/>
                 <About />
+                <CommitteeIndex />
                 <SecretaryGeneralLetter />
+                <GalleryTeaser />
+                <FinalCTA />
               </div>
             }
           />
           <Route
             path="/committees"
             element={
-              <div>
+              <PageTop>
                 <Committees />
                 {/* <Footer /> */}
-              </div>
+              </PageTop>
             }
           />
           <Route
             path="/secretariat"
             element={
-              <div>
+              <PageTop>
                 <Secretariat />
                 <Teams />
                 {/* <footer /> */}
-              </div>
+              </PageTop>
             }
           />
           <Route
             path="/gallery"
             element={
-              <div>
+              <PageTop>
                 <Gallery />
-              </div>
+              </PageTop>
             }
           />
           <Route
             path="/sponsors"
             element={
-              <div>
+              <PageTop>
                 <Collaborators />
                 <Sponsors />
-              </div>
+              </PageTop>
             }
           />
           <Route
             path="/payment"
             element={
-              <div>
+              <PageTop>
                 <Payment />
-              </div>
+              </PageTop>
             }
           />
           <Route
             path="/faq"
             element={
-              <div>
+              <PageTop>
                 <FAQ />
-              </div>
+              </PageTop>
             }
           />
-          <Route path="/secretariat" element={<Secretariat />} />
-          <Route path="/gallery" element={<Gallery />} />
         </Routes>
+        </RouteFade>
 
         {showRegistration && !isRegistered && (
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-center items-center overflow-y-auto">
-            <div className="bg-[#1f073c] rounded-xl shadow-2xl w-[95%] max-w-6xl p-8 relative overflow-hidden">
+          <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-forest-950/85 backdrop-blur-sm">
+            <div className="relative w-[95%] max-w-6xl overflow-hidden border border-paper-100/15 bg-forest-900 p-4 sm:p-8">
               <button
                 onClick={() => setShowRegistration(false)}
-                className="absolute top-4 right-4 text-white hover:text-purple-300 text-xl z-10"
+                aria-label="Close registration"
+                className="absolute right-4 top-4 z-10 p-1 text-paper-100/70 transition-colors hover:text-paper-50"
               >
-                ✕
+                <X size={22} />
               </button>
               <div className="overflow-y-auto max-h-[90vh] pr-4">
                 <Registration
@@ -187,13 +194,6 @@ function App() {
             </div>
           </div>
         )}
-        {/* <div className="fixed bottom-6 left-0 w-full overflow-hidden z-50">
-          <div className="whitespace-nowrap animate-marquee">
-            <div className="inline-block bg-gradient-to-r from-purple-700 via-purple-900 to-indigo-900 text-white px-6 py-3 rounded-xl shadow-lg border border-purple-400 mx-4">
-              <span className="font-bold text-pink-400">FREE FOR ALL</span> – ✨ Integrated Orientation Session : MUN and Research Training ✨ | Registration is Live! 🚀 Limited Seats Available
-            </div>
-          </div>
-        </div> */}
         <Footer />
       </div>
     </Router>

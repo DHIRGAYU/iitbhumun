@@ -1,111 +1,117 @@
-import React from "react";
-import anvitaImg from "../assets/anvita2.jpg";
-import creativeImg from "../assets/creative.jpg";
-import harisImg from "../assets/haris.jpg";
-import ashmitImg from "../assets/ashmit.jpg";
-import kamalImg from "../assets/kamal3.jpg";
-import raghavImg from "../assets/raghav2.jpeg";
-import abhishekImg from "../assets/abhishek2.jpg";
-import devaImg from "../assets/deva.jpeg";
-import dhruvImg from "../assets/dhruv.jpg";
-import akanshaImg from "../assets/Akansha.jpg";
+import { Reveal, SectionHeader } from "./ui";
+import ujjwalImg from "../assets/ujjwal.webp";
+import ananyaImg from "../assets/ananya.webp";
+import prakharImg from "../assets/prakhar.webp";
+import kalashImg from "../assets/kalash.webp";
+import deputySgImg from "../assets/deputy-sg.webp";
+import aishwaryaImg from "../assets/aishwarya.webp";
+import vanshImg from "../assets/vansh.webp";
+import maharshiImg from "../assets/maharshi.webp";
 const Secretariat = () => {
   const secretariatMembers = [
     {
-      name: "Abhishek Anand",
+      name: "Kalash Khobragade",
       position: "Secretary General",
-      image: abhishekImg,
+      image: kalashImg,
     },
     {
-      name: "Kamal Banna",
+      name: "Dhirgayu Khatrikar",
+      position: "Deputy Secretary General",
+      image: deputySgImg,
+    },
+    {
+      name: "Prakhar Vedant",
       position: "Director General",
-      image: kamalImg,
+      image: prakharImg,
     },
     {
-      name: "Anvita Srivastava",
+      name: "Ujjwal Kumar Nath",
       position: "Head of Committee Affairs",
-      image: anvitaImg,
+      image: ujjwalImg,
     },
     {
-      name: "Devashish Tripathi",
+      name: "Aishwarya Pandey",
       position: "Head of Marketing",
-      image: devaImg,
+      image: aishwaryaImg,
     },
     {
-      name: "Dhruv Yadav",
+      name: "Vansh Agarwal",
       position: "Head of Operations",
-      image: dhruvImg,
+      image: vanshImg,
     },
     {
-      name: "Akansha",
+      name: "Maharshi Patle",
       position: "Head of Public Relations",
-      image: akanshaImg,
+      image: maharshiImg,
     },
     {
-      name: "Raghav Bansal",
-      position: "Head of Publicity",
-      image: raghavImg,
-    },
-    {
-      name: "Chahat Chauhan",
+      name: "Ananya Jhajharia",
       position: "Head of Creative Affairs",
-      image: creativeImg,
-    },
-    {
-      name: "Haris Imam",
-      position: "Head of Technical Affairs",
-      image: harisImg,
-    },
-    {
-      name: "Ashmit Singh",
-      position: "Head of Internal Affairs",
-      image: ashmitImg,
+      image: ananyaImg,
     },
   ];
 
+  // Leadership (SG, Deputy SG, DG) featured on top; the five heads sit in one row below.
+  const leadership = secretariatMembers.slice(0, 3);
+  const rest = secretariatMembers.slice(3);
+
   return (
-    <section
-      id="secretariat"
-      className="py-20 bg-[#1f073c] relative overflow-hidden"
-    >
-      {/* Background sparkles */}
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute top-4 left-1/4 w-20 h-20 border-2 border-purple-400/20 rounded-full"></div>
-        <div className="absolute top-0 right-1/4 w-12 h-12 bg-purple-500/10 rounded-full"></div>
-        <div className="absolute top-10 right-10 w-6 h-6 bg-purple-400/20 rotate-45"></div>
-        <div className="absolute bottom-1 right-1/3 w-1 h-32 bg-gradient-to-b from-purple-300/30 to-transparent rotate-12"></div>
-      </div>
+    <section id="secretariat" className="section bg-forest-950">
+      <div className="page">
+        <SectionHeader
+          eyebrow="Secretariat"
+          title={
+            <>
+              The people behind
+              <br />
+              <span className="text-paper-300">the conference</span>
+            </>
+          }
+          lede="The secretariat plans every committee, session and detail of the conference."
+        />
 
-      <div className="container mx-auto px-4 pt-[40px] relative z-10">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Our{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400">
-              Secretariat
-            </span>
-          </h2>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-8 mb-16">
-          {secretariatMembers.map((member, index) => (
-            <div
-              key={index}
-              className="bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-purple-500/20 
-                         hover:border-purple-500/40 transition-all duration-300 group hover:scale-105 text-center"
-            >
-              <img
-                src={member.image}
-                alt={member.name}
-                className="w-32 h-32 mx-auto rounded-full object-cover border-2 border-purple-500/30 
-                           group-hover:border-purple-400/50 transition-all duration-300"
-              />
-              <h3 className="text-xl font-bold text-white mt-4">
-                {member.name}
-              </h3>
-              <p className="text-purple-400 font-medium">{member.position}</p>
-            </div>
+        <div className="mb-14 grid gap-8 border-b border-paper-100/15 pb-14 md:grid-cols-3 lg:gap-10">
+          {leadership.map((m, i) => (
+            <Reveal key={m.name} delay={i * 0.08}>
+              <figure className="grid grid-cols-[minmax(0,9rem)_1fr] items-end gap-5 md:grid-cols-1 md:items-start">
+                <div className="aspect-[4/5] overflow-hidden bg-forest-800">
+                  <img
+                    src={m.image}
+                    alt={m.name}
+                    className="h-full w-full object-cover grayscale-[35%] transition duration-500 hover:grayscale-0"
+                  />
+                </div>
+                <figcaption className="md:border-t md:border-paper-100/15 md:pt-4">
+                  <p className="eyebrow">{m.position}</p>
+                  <p className="display mt-3 text-4xl lg:text-5xl">{m.name}</p>
+                </figcaption>
+              </figure>
+            </Reveal>
           ))}
         </div>
+
+        <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-6">
+          {rest.map((m, i) => (
+            <li key={m.name}>
+              <Reveal delay={(i % 4) * 0.05}>
+                <figure className="group">
+                  <div className="aspect-[4/5] overflow-hidden bg-forest-800">
+                    <img
+                      src={m.image}
+                      alt={m.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover grayscale-[35%] transition duration-500 group-hover:scale-[1.03] group-hover:grayscale-0"
+                    />
+                  </div>
+                  <figcaption className="mt-4 border-t border-paper-100/15 pt-3">
+                    <p className="font-medium text-paper-50">{m.name}</p>
+                    <p className="mt-0.5 text-[13px] text-paper-300">{m.position}</p>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

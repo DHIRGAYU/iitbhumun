@@ -112,21 +112,21 @@ const Payment: React.FC = () => {
   const upiURL = `upi://pay?pa=42373833491@sbi&pn=MUN&am=${amount}&cu=INR`;
 
   return (
-    <section className="min-h-screen bg-[#1f073c] text-white flex flex-col items-center justify-center p-6">
-      <h1 className="mt-10 text-4xl font-bold mb-6">Payment Portal</h1>
+    <section className="flex min-h-screen flex-col items-center justify-center bg-forest-950 p-6 text-paper-100">
+      <h1 className="display mb-8 mt-10 text-5xl md:text-6xl">Payment Portal</h1>
 
       <form
         onSubmit={handleUpload}
-        className="bg-white/10 p-6 rounded-2xl w-full max-w-md backdrop-blur-md border border-purple-500/30"
+        className="w-full max-w-md border border-paper-100/15 bg-forest-900 p-6 md:p-8"
       >
-        <label className="block mb-3 text-purple-200 font-medium">
+        <label className="field-label">
           Select Category
         </label>
 
         <select
           value={category}
           onChange={handleCategoryChange}
-          className="w-full p-2 rounded-lg text-black mb-4"
+          className="field mb-5"
         >
           <option value="">-- Choose --</option>
           <option value="outsider">Outsider</option>
@@ -136,15 +136,15 @@ const Payment: React.FC = () => {
 
         {amount && (
           <div className="relative flex flex-col items-center mb-4">
-            <QRCode value={upiURL} size={150} fgColor="#fff" bgColor="#1f073c" />
-            <p className="mt-5 text-purple-300 text-center">
+            <QRCode value={upiURL} size={150} fgColor="#0a1c15" bgColor="#efe6d1" />
+            <p className="mt-4 text-center text-sm text-paper-200">
               Scan to pay via UPI
             </p>
           </div>
         )}
 
         {/* Coupon Code (Optional) */}
-        <label className="block mb-2 text-purple-200 font-medium">
+        <label className="field-label">
           Coupon Code (if you have from Campus Ambassador)
         </label>
         <input
@@ -152,41 +152,41 @@ const Payment: React.FC = () => {
           value={couponCode}
           onChange={(e) => setCouponCode(e.target.value)}
           placeholder="Enter your coupon code"
-          className="mb-4 w-full p-2 rounded-lg text-black"
+          className="field mb-5"
         />
 
         {/* ID Card Upload */}
-        <label className="block mb-2 text-purple-200 font-medium">
+        <label className="field-label">
           Upload Your ID Card
         </label>
         <input
           type="file"
           accept="image/*"
           onChange={(e) => setIdCard(e.target.files?.[0] || null)}
-          className="mb-4 w-full"
+          className="mb-5 w-full text-sm text-paper-100/70 file:mr-4 file:border-0 file:bg-paper-200 file:px-4 file:py-2 file:text-xs file:font-semibold file:uppercase file:tracking-wider file:text-forest-900"
         />
 
         {/* Payment Screenshot Upload */}
-        <label className="block mb-2 text-purple-200 font-medium">
+        <label className="field-label">
           Upload Payment Screenshot
         </label>
         <input
           type="file"
           accept="image/*"
           onChange={(e) => setScreenshot(e.target.files?.[0] || null)}
-          className="mb-4 w-full"
+          className="mb-5 w-full text-sm text-paper-100/70 file:mr-4 file:border-0 file:bg-paper-200 file:px-4 file:py-2 file:text-xs file:font-semibold file:uppercase file:tracking-wider file:text-forest-900"
         />
 
         <button
           type="submit"
           disabled={uploading}
-          className="w-full bg-gradient-to-r from-purple-500 via-fuchsia-600 to-indigo-600 py-2 rounded-lg font-semibold hover:scale-105 transition-all"
+          className="btn-primary w-full"
         >
           {uploading ? "Uploading..." : "Submit Payment"}
         </button>
 
         {message && (
-          <p className="mt-4 text-center text-purple-200">{message}</p>
+          <p className="mt-4 text-center text-sm text-paper-100/80">{message}</p>
         )}
       </form>
     </section>

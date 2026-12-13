@@ -1,6 +1,15 @@
-import React, { useState, useEffect } from "react";
-import { ChevronDown } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import logo from "../assets/logo.png";
+import Ticker from "./Ticker";
 import collegeImage from "../assets/college_img.png";
+import { EVENT } from "../config/event";
+
+interface HeroProps {
+  onRegisterClick?: () => void;
+}
 
 interface TimeLeft {
   days: number;
@@ -9,132 +18,215 @@ interface TimeLeft {
   seconds: number;
 }
 
-interface HeroProps {
-  onRegisterClick?: () => void;
-}
+const getTimeLeft = (target: number): TimeLeft | null => {
+  const distance = target - Date.now();
+  if (distance <= 0) return null;
+  return {
+    days: Math.floor(distance / 86_400_000),
+    hours: Math.floor((distance % 86_400_000) / 3_600_000),
+    minutes: Math.floor((distance % 3_600_000) / 60_000),
+    seconds: Math.floor((distance % 60_000) / 1000),
+  };
+};
 
-const Hero: React.FC<HeroProps> = ({ onRegisterClick = () => { } }) => {
-  const [timeLeft, setTimeLeft] = useState<TimeLeft>({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-  });
-
+const useCountdown = (target: Date) => {
+  const ts = target.getTime();
+  const [timeLeft, setTimeLeft] = useState(() => getTimeLeft(ts));
   useEffect(() => {
-    const targetDate = new Date("2025-10-31T00:00:00").getTime();
+    const id = setInterval(() => setTimeLeft(getTimeLeft(ts)), 1000);
+    return () => clearInterval(id);
+  }, [ts]);
+  return timeLeft;
+};
 
-    const updateTimer = () => {
-      const now = new Date().getTime();
-      const distance = targetDate - now;
+const ease = [0.22, 1, 0.36, 1] as const;
 
-      if (distance > 0) {
-        const d = Math.floor(distance / (1000 * 60 * 60 * 24));
-        const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-        const s = Math.floor((distance % (1000 * 60)) / 1000);
-        setTimeLeft({ days: d, hours: h, minutes: m, seconds: s });
-      }
-    };
+const Hero: React.FC<HeroProps> = ({ onRegisterClick = () => {} }) => {
+  const timeLeft = useCountdown(EVENT.startsAt);
 
-    updateTimer();
-    const timer = setInterval(updateTimer, 1000);
-    return () => clearInterval(timer);
-  }, []);
+  // Slow parallax on the campus photo as the hero scrolls away.
+  const { scrollY } = useScroll();
+  const bgY = useTransform(scrollY, [0, 900], [0, 180]);
+  const bgScale = useTransform(scrollY, [0, 900], [1.06, 1.16]);
+  const contentY = useTransform(scrollY, [0, 900], [0, -60]);
+  const contentOpacity = useTransform(scrollY, [0, 600], [1, 0.25]);
 
-  const timeData = [
-    { label: "Days", value: timeLeft.days },
-    { label: "Hours", value: timeLeft.hours },
-    { label: "Minutes", value: timeLeft.minutes },
-    { label: "Seconds", value: timeLeft.seconds },
+  const titleLines = [
+    { text: "IIT BHU", className: "text-paper-300" },
+    { text: "Model United", className: "" },
+    { text: "Nations", className: "" },
   ];
 
+  const units = timeLeft
+    ? [
+        { label: "Days", value: timeLeft.days },
+        { label: "Hours", value: timeLeft.hours },
+        { label: "Minutes", value: timeLeft.minutes },
+        { label: "Seconds", value: timeLeft.seconds },
+      ]
+    : [];
+
   return (
-    <section id="home" className="min-h-screen bg-[#1f073c] relative overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 z-0 overflow-hidden">
-        <img
+    <section
+      id="home"
+      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-forest-950"
+    >
+      {/* Background: campus photo, toned into the green palette */}
+      <div className="absolute inset-0 -z-10">
+        <motion.img
           src={collegeImage}
-          alt="IIT BHU Building"
-          className="w-full h-full object-cover opacity-40"
-          style={{ objectPosition: "center top" }}
+          alt=""
+          style={{ y: bgY, scale: bgScale }}
+          className="h-full w-full object-cover object-top opacity-70 grayscale will-change-transform"
         />
-        <div className="absolute inset-0 bg-[#1f073c] opacity-60" />
+        <div className="absolute inset-0 bg-forest-700 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-b from-forest-950/80 via-forest-950/40 to-forest-950" />
+        <div className="absolute inset-0 bg-gradient-to-r from-forest-950/90 via-forest-950/40 to-transparent" />
+        <div className="hatch absolute inset-0" />
+        {/* Soft cream light from the top right, like a stage spot */}
+        <div className="absolute -right-40 -top-40 h-[42rem] w-[42rem] rounded-full bg-paper-200/[0.07] blur-3xl" />
       </div>
 
-      {/* Main content */}
-      <div className="flex justify-center items-center min-h-screen relative z-10 px-4 text-center">
-        <div className="max-w-3xl">
-          <h1 className="font-bold text-white leading-tight text-3xl sm:text-4xl md:text-5xl lg:text-6xl">
-            <span className="block sm:inline">IITBHU <br /></span>{" "}
-            <span className="block sm:inline">MODEL UNITED NATIONS</span>
-          </h1>
+      {/* Laurel emblem, oversized and faint */}
+      {/* Outer box positions it; the image animates inside (framer owns its transform). */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute right-[-3rem] top-24 -z-[5] hidden select-none lg:block xl:right-[3%]"
+      >
+        <motion.img
+          src={logo}
+          alt=""
+          initial={{ opacity: 0, scale: 0.92, rotate: -4 }}
+          animate={{ opacity: 0.1, scale: 1, rotate: 0 }}
+          transition={{ duration: 1.6, delay: 0.3, ease }}
+          className="h-[30rem] w-auto xl:h-[34rem]"
+        />
+      </div>
 
 
-          <p className="text-lg sm:text-xl md:text-2xl text-purple-300 font-medium mt-4">
-            RISE. SPEAK. RESOLVE.
-          </p>
-          <p className="text-base sm:text-lg md:text-xl text-white font-medium mt-1">
-            31st OCTOBER – 2nd NOVEMBER 2025
-          </p>
+      <motion.div
+        style={{ y: contentY, opacity: contentOpacity }}
+        className="page flex flex-1 flex-col justify-center pb-8 pt-24"
+      >
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease }}
+          className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2"
+        >
+          <span className="eyebrow">{EVENT.venue}</span>
+          <span className="h-px w-10 bg-paper-300/60" />
+          <span className="eyebrow text-paper-100/60">{EVENT.edition}</span>
+        </motion.div>
 
-          {/* Register Button */}
-          <div className="mt-6">
-            <button
-            disabled = {true}
-              onClick={onRegisterClick}
-              className="bg-gradient-to-r from-purple-500 via-fuchsia-600 to-indigo-600 text-white px-8 py-3 rounded-lg text-lg font-semibold hover:scale-110 hover:shadow-[0_0_20px_rgba(168,85,247,0.7)] transition-all duration-300"
-            >
-              Register
-            </button>
-          </div>
+        <h1 className="display text-[15vw] sm:text-[11vw] lg:text-[7.5rem] xl:text-[8.25rem]">
+          {titleLines.map((line, i) => (
+            // Each line rises out of its own mask, one after another.
+            <span key={line.text} className="block overflow-hidden pb-[0.04em]">
+              <motion.span
+                initial={{ y: "105%" }}
+                animate={{ y: "0%" }}
+                transition={{ duration: 0.9, delay: 0.1 + i * 0.12, ease }}
+                className={`block ${line.className}`}
+              >
+                {line.text}
+              </motion.span>
+            </span>
+          ))}
+        </h1>
 
-          {/* Floating Glass Countdown */}
-          {/* Floating Glass Countdown (Compact) */}
-          <div className="mt-10">
-            <p className="italic text-purple-200 text-lg mb-4">
-              IITBHU MUN 2025 Begins In...
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.55, ease }}
+          className="mt-7 flex flex-col gap-8 md:flex-row md:items-end md:justify-between"
+        >
+          <div>
+            <p className="font-serif text-3xl italic text-paper-100 md:text-4xl">
+              {EVENT.tagline}
             </p>
-
-            <div className="flex flex-wrap justify-center gap-4">
-              {timeData.map((item) => (
-                <div
-                  key={item.label}
-                  className="backdrop-blur-md bg-white/10 border border-purple-400/30 rounded-xl 
-                   px-4 py-2 w-24 sm:w-28 md:w-32 shadow-[0_0_12px_rgba(168,85,247,0.25)] 
-                   transform transition-all duration-300 hover:scale-105 
-                   hover:shadow-[0_0_25px_rgba(168,85,247,0.4)] animate-float"
-                >
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-0.5">
-                    {String(item.value).padStart(2, "0")}
-                  </h2>
-                  <p className="text-[10px] sm:text-xs text-purple-300 uppercase tracking-wide">
-                    {item.label}
-                  </p>
-                </div>
-              ))}
+            <div className="torn paper-surface mt-6 inline-block -rotate-1 px-6 py-3">
+              <span className="font-display text-2xl uppercase tracking-wide text-forest-900 md:text-3xl">
+                {EVENT.datesLong}
+              </span>
             </div>
           </div>
 
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={onRegisterClick}
+              disabled
+              className="btn-primary"
+              title="Registrations for the 15th edition open soon"
+            >
+              Registrations open soon
+            </button>
+            <Link to="/committees" className="btn-ghost group">
+              View committees
+              <ArrowRight
+                size={16}
+                className="transition-transform group-hover:translate-x-0.5"
+              />
+            </Link>
+          </div>
+        </motion.div>
+      </motion.div>
+
+      {/* Countdown */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8, delay: 0.7 }}
+        className="border-t border-paper-100/15 bg-forest-950/70 backdrop-blur-sm"
+      >
+        <div className="page grid md:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]">
+          <div className="flex items-center gap-3 border-b border-paper-100/15 py-5 md:border-b-0 md:border-r md:py-0 md:pr-8">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-paper-200 opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-paper-200" />
+            </span>
+            <span className="eyebrow leading-relaxed text-paper-100/70">
+              {timeLeft ? "Opening session in" : "The conference is in session"}
+            </span>
+          </div>
+
+          {timeLeft ? (
+            <ol className="grid grid-cols-4" aria-label="Countdown to opening session">
+              {units.map((u, i) => (
+                <li
+                  key={u.label}
+                  className={`py-5 ${i > 0 ? "border-l border-paper-100/15" : ""} pl-4 md:pl-8`}
+                >
+                  <span className="relative block h-[1em] overflow-hidden font-display text-4xl leading-none text-paper-50 tabular sm:text-5xl md:text-6xl">
+                    <AnimatePresence initial={false} mode="popLayout">
+                      <motion.span
+                        key={u.value}
+                        initial={{ y: "-100%", opacity: 0 }}
+                        animate={{ y: "0%", opacity: 1 }}
+                        exit={{ y: "100%", opacity: 0 }}
+                        transition={{ duration: 0.45, ease }}
+                        className="block"
+                      >
+                        {String(u.value).padStart(2, "0")}
+                      </motion.span>
+                    </AnimatePresence>
+                  </span>
+                  <span className="mt-2 block text-[10px] font-semibold uppercase tracking-eyebrow text-paper-300 md:text-[11px]">
+                    {u.label}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="py-6 pl-0 font-display text-3xl uppercase text-paper-50 md:pl-8">
+              {EVENT.datesLong}
+            </p>
+          )}
         </div>
-      </div>
+      </motion.div>
 
-      {/* Scroll Arrow */}
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce z-20">
-        <ChevronDown className="text-white/60" size={32} />
-      </div>
-
-      {/* Floating animation */}
-      <style>{`
-        @keyframes float {
-          0% { transform: translateY(0px); }
-          50% { transform: translateY(-10px); }
-          100% { transform: translateY(0px); }
-        }
-        .animate-float {
-          animation: float 3s ease-in-out infinite;
-        }
-      `}</style>
+      <Ticker />
     </section>
   );
 };

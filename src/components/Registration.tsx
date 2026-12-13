@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { User, CreditCard, CheckCircle, Calendar } from "lucide-react";
+import { EVENT } from "../config/event";
 
 import { supabase } from "../../supabaseClient";
 
@@ -679,20 +680,20 @@ const Registration: React.FC<RegistrationProps> = ({
 
     return (
       <div className="mt-4">
-        <label className="block text-indigo-300 text-sm font-medium mb-2">
+        <label className="field-label">
           Select Portfolios (up to 5)
         </label>
         {/* Scrollable container */}
-        <div className="max-h-48 overflow-y-auto border border-indigo-500/30 rounded-lg p-2">
+        <div className="max-h-48 overflow-y-auto border border-paper-100/20 p-3">
           <div className="grid grid-cols-2 gap-2">
             {committee.portfolios.map((p, i) => (
-              <label key={i} className="flex items-center text-white">
+              <label key={i} className="flex items-center text-sm text-paper-100/85">
                 <input
                   type="checkbox"
                   value={p}
                   checked={formData[portfolioKey].includes(p)}
                   onChange={() => handlePortfolioChange(portfolioKey, p)}
-                  className="mr-2"
+                  className="mr-2 accent-[#e3d5b4]"
                 />
                 {p}
               </label>
@@ -706,17 +707,17 @@ const Registration: React.FC<RegistrationProps> = ({
   return (
     <section
       id="register"
-      className="py-20 bg-[#0f051e] relative overflow-hidden"
+      className="relative overflow-hidden py-10 md:py-14"
     >
       <div className="container mx-auto px-4 relative z-10">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+          <h2 className="display mb-6 text-5xl md:text-6xl">
             Register for{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-fuchsia-400">
-              IITBHU MUN 2025
+            <span className="text-paper-300">
+              {EVENT.name} {EVENT.year}
             </span>
           </h2>
-          <p className="text-xl text-indigo-300 max-w-3xl mx-auto">
+          <p className="lede mx-auto max-w-3xl">
             Secure your spot at one of India's premier Model United Nations
             conferences. Limited seats available!
           </p>
@@ -725,8 +726,8 @@ const Registration: React.FC<RegistrationProps> = ({
         <div className="max-w-4xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-12">
             {/* Form */}
-            <div className="bg-white/5 backdrop-blur-md rounded-2xl p-8 border border-indigo-500/20">
-              <h3 className="text-2xl font-bold text-white mb-6 flex items-center">
+            <div className="bg-forest-950/40 p-8 border border-paper-100/15">
+              <h3 className="mb-6 flex items-center font-display text-3xl uppercase text-paper-50">
                 <User className="mr-3" size={24} />
                 Registration Form
               </h3>
@@ -734,7 +735,7 @@ const Registration: React.FC<RegistrationProps> = ({
                 {/* existing inputs ... */}
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-indigo-300 text-sm font-medium mb-2">
+                    <label className="field-label">
                       Full Name
                     </label>
                     <input
@@ -744,11 +745,11 @@ const Registration: React.FC<RegistrationProps> = ({
                       onChange={handleInputChange}
                       placeholder="Enter your full name"
                       required
-                      className="w-full px-4 py-3 bg-indigo-900/30 border border-indigo-500/30 rounded-lg text-white placeholder-indigo-400 focus:outline-none focus:border-indigo-400 transition-colors"
+                      className="field"
                     />
                   </div>
                   <div>
-                    <label className="block text-indigo-300 text-sm font-medium mb-2">
+                    <label className="field-label">
                       Email Address
                     </label>
                     <input
@@ -759,7 +760,7 @@ const Registration: React.FC<RegistrationProps> = ({
                       placeholder="Enter your email"
                       required
                       readOnly
-                      className="w-full px-4 py-3 bg-indigo-800/30 border border-indigo-400/30 rounded-lg text-indigo-200 placeholder-indigo-300 focus:outline-none cursor-not-allowed hover:bg-indigo-700/40 transition-all"
+                      className="field cursor-not-allowed opacity-60"
                     />
 
                   </div>
@@ -767,7 +768,7 @@ const Registration: React.FC<RegistrationProps> = ({
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-indigo-300 text-sm font-medium mb-2">
+                    <label className="field-label">
                       Phone Number
                     </label>
                     <input
@@ -777,11 +778,11 @@ const Registration: React.FC<RegistrationProps> = ({
                       onChange={handleInputChange}
                       placeholder="Enter your phone number"
                       required
-                      className="w-full px-4 py-3 bg-indigo-900/30 border border-indigo-500/30 rounded-lg text-white placeholder-indigo-400 focus:outline-none focus:border-indigo-400 transition-colors"
+                      className="field"
                     />
                   </div>
                   <div>
-                    <label className="block text-indigo-300 text-sm font-medium mb-2">
+                    <label className="field-label">
                       Institution/School
                     </label>
                     <input
@@ -791,14 +792,14 @@ const Registration: React.FC<RegistrationProps> = ({
                       onChange={handleInputChange}
                       placeholder="Enter your institution"
                       required
-                      className="w-full px-4 py-3 bg-indigo-900/30 border border-indigo-500/30 rounded-lg text-white placeholder-indigo-400 focus:outline-none focus:border-indigo-400 transition-colors"
+                      className="field"
                     />
                   </div>
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-indigo-300 text-sm font-medium mb-2">
+                    <label className="field-label">
                       City
                     </label>
                     <input
@@ -808,11 +809,11 @@ const Registration: React.FC<RegistrationProps> = ({
                       onChange={handleInputChange}
                       placeholder="Enter your city"
                       required
-                      className="w-full px-4 py-3 bg-indigo-900/30 border border-indigo-500/30 rounded-lg text-white placeholder-indigo-400 focus:outline-none focus:border-indigo-400 transition-colors"
+                      className="field"
                     />
                   </div>
                   <div>
-                    <label className="block text-indigo-300 text-sm font-medium mb-2">
+                    <label className="field-label">
                       MUN Experience
                     </label>
                     <select
@@ -820,7 +821,7 @@ const Registration: React.FC<RegistrationProps> = ({
                       value={formData.experience}
                       onChange={handleInputChange}
                       required
-                      className="w-full px-4 py-3 bg-indigo-900/30 border border-indigo-500/30 rounded-lg text-white focus:outline-none focus:border-indigo-400 transition-colors"
+                      className="field"
                     >
                       <option value="">Select experience level</option>
                       <option value="beginner">
@@ -838,7 +839,7 @@ const Registration: React.FC<RegistrationProps> = ({
 
                 {/* Committee Preferences + Portfolio */}
                 <div>
-                  <label className="block text-indigo-300 text-sm font-medium mb-2">
+                  <label className="field-label">
                     1st Preference Committee
                   </label>
                   <select
@@ -846,7 +847,7 @@ const Registration: React.FC<RegistrationProps> = ({
                     value={formData.committee1}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-4 py-3 bg-indigo-900/30 border border-indigo-500/30 rounded-lg text-white"
+                    className="field disabled:opacity-50"
                   >
                     <option value="">Select committee</option>
                     {committees.map((c, i) => (
@@ -858,7 +859,7 @@ const Registration: React.FC<RegistrationProps> = ({
                   {renderPortfolioDropdown(formData.committee1, "portfolio1")}
                 </div>
                 <div>
-                  <label className="block text-indigo-300 text-sm font-medium mb-2">
+                  <label className="field-label">
                     2nd Preference Committee
                   </label>
                   <select
@@ -866,7 +867,7 @@ const Registration: React.FC<RegistrationProps> = ({
                     value={formData.committee2}
                     onChange={handleInputChange}
                     disabled={!formData.committee1}
-                    className="w-full px-4 py-3 bg-indigo-900/30 border border-indigo-500/30 rounded-lg text-white"
+                    className="field disabled:opacity-50"
                   >
                     <option value="">Select committee</option>
                     {committees
@@ -880,7 +881,7 @@ const Registration: React.FC<RegistrationProps> = ({
                   {renderPortfolioDropdown(formData.committee2, "portfolio2")}
                 </div>
                 <div>
-                  <label className="block text-indigo-300 text-sm font-medium mb-2">
+                  <label className="field-label">
                     3rd Preference Committee
                   </label>
                   <select
@@ -888,7 +889,7 @@ const Registration: React.FC<RegistrationProps> = ({
                     value={formData.committee3}
                     onChange={handleInputChange}
                     disabled={!formData.committee2}
-                    className="w-full px-4 py-3 bg-indigo-900/30 border border-indigo-500/30 rounded-lg text-white"
+                    className="field disabled:opacity-50"
                   >
                     <option value="">Select committee</option>
                     {committees
@@ -914,9 +915,9 @@ const Registration: React.FC<RegistrationProps> = ({
                       name="accommodation"
                       checked={formData.accommodation}
                       onChange={handleInputChange}
-                      className="w-4 h-4 text-indigo-600 bg-indigo-900/30 border-indigo-500/30 rounded focus:ring-indigo-500"
+                      className="h-4 w-4 accent-[#e3d5b4]"
                     />
-                    <label className="ml-2 text-indigo-300">
+                    <label className="ml-2 text-paper-200">
                       I want to join Integrated Orientation Session (FREE)
                     </label>
                   </div>
@@ -924,11 +925,11 @@ const Registration: React.FC<RegistrationProps> = ({
                 </div>
                 <button
                   type="submit"
-                  className="w-full bg-gradient-to-r from-indigo-500 to-indigo-600 text-white py-3 rounded-lg font-semibold hover:from-indigo-600 hover:to-indigo-700 transition-all duration-300 transform hover:scale-105"
+                  className="btn-primary w-full"
                 >
                   Register Now
                 </button>
-                <label className="ml-2 text-indigo-300">
+                <label className="ml-2 text-paper-200">
                   *Breakfast and dinner only for accomodated people
                 </label>
               </form>
@@ -936,18 +937,18 @@ const Registration: React.FC<RegistrationProps> = ({
             {/* Right panel */}
             <div className="space-y-6">
               {/* Fee Structure */}
-              <div className="bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-indigo-500/20">
-                <h3 className="text-xl font-bold text-white mb-4 flex items-center">
+              <div className="bg-forest-950/40 p-6 border border-paper-100/15">
+                <h3 className="mb-4 flex items-center font-display text-2xl uppercase text-paper-50">
                   <CreditCard className="mr-3" size={20} />
                   Fee Structure
                 </h3>
                 <div className="space-y-3">
-                  <div className="flex justify-between text-indigo-200">
+                  <div className="flex justify-between text-paper-100/75">
                     <span>Committee Fee:</span>
                     <span>₹{getCommitteeFee()}</span>
                   </div>
-                  <div className="border-t border-indigo-500/30 pt-3">
-                    <div className="flex justify-between text-white font-bold text-lg">
+                  <div className="border-t border-paper-100/20 pt-3">
+                    <div className="flex justify-between text-paper-50 font-semibold text-lg">
                       <span>Total Amount:</span>
                       <span>₹{getTotalFee()}</span>
                     </div>
@@ -956,44 +957,44 @@ const Registration: React.FC<RegistrationProps> = ({
               </div>
 
               {/* Important Dates */}
-              <div className="bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-indigo-500/20">
-                <h3 className="text-xl font-bold text-white mb-4 flex items-center">
+              <div className="bg-forest-950/40 p-6 border border-paper-100/15">
+                <h3 className="mb-4 flex items-center font-display text-2xl uppercase text-paper-50">
                   <Calendar className="mr-3" size={20} />
                   Important Dates
                 </h3>
-                <div className="space-y-3 text-indigo-200">
+                <div className="space-y-3 text-paper-100/75">
                   <div className="flex justify-between">
                     <span>Conference Dates:</span>
-                    <span>Oct 31– Nov 2, 2025</span>
+                    <span>{EVENT.datesShort}</span>
                   </div>
                 </div>
               </div>
 
               {/* What's Included */}
-              <div className="bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-indigo-500/20">
-                <h3 className="text-xl font-bold text-white mb-4 flex items-center">
+              <div className="bg-forest-950/40 p-6 border border-paper-100/15">
+                <h3 className="mb-4 flex items-center font-display text-2xl uppercase text-paper-50">
                   <CheckCircle className="mr-3" size={20} />
                   What's Included
                 </h3>
-                <ul className="space-y-2 text-indigo-200">
+                <ul className="space-y-2 text-paper-100/75">
                   <li className="flex items-center">
-                    <CheckCircle className="mr-2 text-indigo-400" size={16} />
+                    <CheckCircle className="mr-2 text-paper-300" size={16} />
                     Meals during all three days*
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle className="mr-2 text-indigo-400" size={16} />
+                    <CheckCircle className="mr-2 text-paper-300" size={16} />
                     Cultural evening and networking events
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle className="mr-2 text-indigo-400" size={16} />
+                    <CheckCircle className="mr-2 text-paper-300" size={16} />
                     Certificate of participation
                   </li>
                   <li className="flex items-center">
-                    <CheckCircle className="mr-2 text-indigo-400" size={16} />
+                    <CheckCircle className="mr-2 text-paper-300" size={16} />
                     Chance to win awards and recognition
                   </li>
                 </ul>
-                <label className="ml-2 text-indigo-300">
+                <label className="ml-2 text-paper-200">
                   <CreditCard className="mr-3" size={20} />
                   Payment should be done in Payment Tab after submitting the form
                 </label>

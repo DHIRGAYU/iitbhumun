@@ -1,73 +1,71 @@
 import React from "react";
+import { EVENT } from "../config/event";
+import { Reveal, SectionHeader } from "./ui";
 
-const SecretaryGeneralLetter: React.FC = () => {
-  return (
-    <section className="min-h-screen py-20 bg-[#1f073c] relative overflow-hidden">
-      {/* Background accents */}
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute top-10 left-1/4 w-24 h-24 bg-purple-500/10 rounded-full blur-2xl"></div>
-        <div className="absolute bottom-20 right-1/4 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl"></div>
-      </div>
-
-      <div className="container mx-auto px-6 lg:px-20 relative z-10">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            A Letter from the{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400">
-              Secretary General
-            </span>
-          </h2>
-          <p className="text-lg text-purple-300 max-w-3xl mx-auto">
-            A message of vision, dedication, and inspiration for IITBHU MUN 2025.
-          </p>
-        </div>
-
-        {/* Letter Box */}
-        <div className="bg-white/5 backdrop-blur-lg rounded-2xl p-8 md:p-12 border border-purple-500/20 shadow-lg max-w-4xl mx-auto">
-          <p className="text-purple-200 leading-relaxed mb-6">
-            Dear Delegates, Faculty Advisors, and Esteemed Guests,
-          </p>
-
-          <p className="text-purple-200 leading-relaxed mb-6">
-            It gives me immense pleasure to welcome you all to the IITBHU Model
-            United Nations 2025. Over the years, this conference has grown into a
-            beacon of diplomacy, debate, and dialogue, bringing together some of
-            the brightest minds from across the nation.
-          </p>
-
-          <p className="text-purple-200 leading-relaxed mb-6">
-            At IITBHU MUN, we believe in empowering youth to think critically,
-            engage meaningfully, and propose innovative solutions to the world’s
-            most pressing challenges. This year, our secretariat has worked
-            tirelessly to design committees and agendas that not only reflect
-            contemporary global issues but also encourage diverse perspectives
-            and inclusive participation.
-          </p>
-
-          <p className="text-purple-200 leading-relaxed mb-6">
-            As you step into this simulation of diplomacy, I urge you to embody
-            the spirit of cooperation, respect, and intellectual curiosity. May
-            this conference be a transformative experience that strengthens your
-            leadership, broadens your worldview, and inspires you to make a
-            lasting impact beyond these walls.
-          </p>
-
-          <p className="text-purple-200 leading-relaxed mb-10">
-            I look forward to witnessing the remarkable discussions, resolutions,
-            and friendships that will emerge during this journey.
-          </p>
-
-          <p className="text-purple-300 font-semibold">
-            Sincerely,
+const SecretaryGeneralLetter: React.FC = () => (
+  <section className="section hatch border-t border-paper-100/10 bg-forest-900">
+    <div className="page">
+      <SectionHeader
+        index="03"
+        eyebrow="From the Secretariat"
+        title={
+          <>
+            A letter from the
             <br />
-            Abhishek Anand
-            <br />
-            Secretary General, IITBHU MUN 2025
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-};
+            <span className="text-paper-300">Secretary-General</span>
+          </>
+        }
+      />
+
+      <Reveal>
+        <article className="paper-surface relative mx-auto max-w-3xl px-7 py-10 shadow-[0_30px_60px_-25px_rgba(0,0,0,0.7)] sm:px-12 md:px-16 md:py-14">
+          {/* Masthead line, like a dispatch */}
+          <div className="mb-8 flex items-center justify-between border-b border-forest-900/20 pb-4 text-[10px] font-semibold uppercase tracking-eyebrow text-forest-900/60">
+            <span>{EVENT.name}</span>
+            <span>{EVENT.edition}</span>
+          </div>
+
+          <div className="space-y-5 font-serif text-xl leading-relaxed text-forest-900/90 md:text-[1.35rem]">
+            <p>Dear Delegates, Faculty Advisors, and Esteemed Guests,</p>
+            <p>
+              It gives me immense pleasure to welcome you all to the IIT BHU Model
+              United Nations {EVENT.year}. Over the years, this conference has
+              grown into a beacon of diplomacy, debate and dialogue, bringing
+              together some of the brightest minds from across the nation.
+            </p>
+            <p>
+              At IIT BHU MUN, we believe in empowering youth to think critically,
+              engage meaningfully and propose innovative solutions to the world's
+              most pressing challenges. This year, our secretariat has worked
+              tirelessly to design committees and agendas that reflect
+              contemporary global issues while encouraging diverse perspectives
+              and inclusive participation.
+            </p>
+            <p>
+              As you step into this simulation of diplomacy, I urge you to embody
+              the spirit of cooperation, respect and intellectual curiosity. May
+              this conference strengthen your leadership, broaden your worldview
+              and inspire you to make a lasting impact beyond these walls.
+            </p>
+            <p>
+              I look forward to witnessing the remarkable discussions,
+              resolutions and friendships that will emerge during this journey.
+            </p>
+          </div>
+
+          <footer className="mt-10 border-t border-forest-900/20 pt-6">
+            <p className="font-serif text-lg italic text-forest-900/70">Sincerely,</p>
+            <p className="mt-1 font-display text-3xl uppercase text-forest-900">
+              Kalash Khobragade
+            </p>
+            <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-forest-700/80">
+              Secretary-General, {EVENT.name}
+            </p>
+          </footer>
+        </article>
+      </Reveal>
+    </div>
+  </section>
+);
 
 export default SecretaryGeneralLetter;

@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
-import { Mail,ChevronDown, ChevronUp, HelpCircle } from 'lucide-react';
+import { useState } from 'react';
+import { Mail, Plus } from 'lucide-react';
+import { EVENT } from '../config/event';
+import { Reveal, SectionHeader } from './ui';
 
 const FAQ = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const faqs = [
     {
-      question: 'What is the registration fee for IITBHU MUN 2025?',
+      question: `What is the registration fee for IIT BHU MUN ${EVENT.year}?`,
       answer: 'The registration fee is ₹1799.'
     },
     {
@@ -48,78 +50,81 @@ const FAQ = () => {
   };
 
   return (
-    <section id="faq" className="py-20 bg-gradient-to-br from-gray-900 via-purple-900/20 to-gray-900">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Frequently Asked <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400">Questions</span>
-          </h2>
-          <p className="text-xl text-purple-300 max-w-3xl mx-auto">
-            Find answers to common questions about IITBHU MUN 2025. Can't find what you're looking for? Contact our support team.
-          </p>
-        </div>
+    <section id="faq" className="section bg-forest-950">
+      <div className="page grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-28">
+            <SectionHeader
+              eyebrow="FAQ"
+              title={
+                <>
+                  Questions,
+                  <br />
+                  <span className="text-paper-300">answered</span>
+                </>
+              }
+              lede={`Everything you need to know before IIT BHU MUN ${EVENT.year}.`}
+              className="!mb-10"
+            />
 
-        <div className="max-w-4xl mx-auto">
-          <div className="space-y-4">
-            {faqs.map((faq, index) => (
-              <div 
-                key={index}
-                className="bg-white/5 backdrop-blur-md rounded-2xl border border-purple-500/20 hover:border-purple-500/40 transition-all duration-300"
-              >
-                <button
-                  onClick={() => toggleFAQ(index)}
-                  className="w-full p-6 text-left flex items-center justify-between focus:outline-none"
-                >
-                  <div className="flex items-center space-x-4">
-                    <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center">
-                      <HelpCircle className="text-white" size={20} />
-                    </div>
-                    <h3 className="text-lg font-semibold text-white">{faq.question}</h3>
-                  </div>
-                  <div className="ml-4">
-                    {openIndex === index ? (
-                      <ChevronUp className="text-purple-400" size={24} />
-                    ) : (
-                      <ChevronDown className="text-purple-400" size={24} />
-                    )}
-                  </div>
-                </button>
-                {openIndex === index && (
-                  <div className="px-6 pb-6">
-                    <div className="pl-14">
-                      <p className="text-purple-200 leading-relaxed">{faq.answer}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-16 text-center">
-          <div className="bg-gradient-to-r from-purple-600/20 to-indigo-600/20 backdrop-blur-md rounded-2xl p-8 border border-purple-500/30">
-            <h3 className="text-2xl font-bold text-white mb-4">Still Have Questions?</h3>
-            <p className="text-purple-200 mb-6">
-              Our support team is here to help! Reach out to us for personalized assistance with your queries.
-            </p>
-            <div className="flex-col sm:flex-row gap-4 justify-center">
-                {/* <Mail className="text-purple-400" size={16} /> */}
-                <a
-                  href="https://mail.google.com/mail/?view=cm&fs=1&to=secretariat@iitbhumun.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                className="inline-block bg-gradient-to-r from-indigo-500 to-indigo-600 text-white px-8 py-3 rounded-full font-semibold hover:from-indigo-600 hover:to-indigo-700 transition-all duration-300 transform hover:scale-105"
-                >
-                  secretariat@iitbhumun.com
+            <Reveal>
+              <div className="border border-paper-100/15 p-6 md:p-8">
+                <p className="font-display text-2xl uppercase text-paper-50">Still have questions?</p>
+                <p className="mt-2 text-sm leading-relaxed text-paper-100/65">
+                  Write to the secretariat and we'll get back to you.
+                </p>
+                <a href={`mailto:${EVENT.email}`} className="btn-primary mt-6 w-full normal-case tracking-normal sm:w-auto">
+                  <Mail size={16} />
+                  {EVENT.email}
                 </a>
-              {/* <a
-                href="tel:+919999999999"
-                className="inline-block bg-gradient-to-r from-indigo-500 to-indigo-600 text-white px-8 py-3 rounded-full font-semibold hover:from-indigo-600 hover:to-indigo-700 transition-all duration-300 transform hover:scale-105"
-              >
-                Call Support
-              </a> */}
-            </div>
+              </div>
+            </Reveal>
           </div>
+        </div>
+
+        <div className="lg:col-span-7">
+          <ul className="border-t border-paper-100/15">
+            {faqs.map((faq, index) => {
+              const open = openIndex === index;
+              const id = `faq-panel-${index}`;
+              return (
+                <li key={faq.question} className="border-b border-paper-100/15">
+                  <button
+                    onClick={() => toggleFAQ(index)}
+                    aria-expanded={open}
+                    aria-controls={id}
+                    className="group flex w-full items-start gap-5 py-6 text-left"
+                  >
+                    <span className="pt-1 text-[11px] text-paper-300 tabular">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span
+                      className={`flex-1 text-lg font-medium transition-colors md:text-xl ${
+                        open ? "text-paper-50" : "text-paper-100/80 group-hover:text-paper-50"
+                      }`}
+                    >
+                      {faq.question}
+                    </span>
+                    <Plus
+                      size={20}
+                      strokeWidth={1.5}
+                      className={`mt-1 shrink-0 text-paper-200 transition-transform duration-300 ${open ? "rotate-45" : ""}`}
+                    />
+                  </button>
+                  <div
+                    id={id}
+                    className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+                      open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="pb-6 pl-9 pr-8 leading-relaxed text-paper-100/65">{faq.answer}</p>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </div>
     </section>
